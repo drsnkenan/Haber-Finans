@@ -13,4 +13,5 @@ adb logcat -d -v time > smoke/logcat-all.txt 2>&1
 grep -E "AndroidRuntime|FATAL|ReactNativeJS|ReactNative|Expo|haberfinans|libc  |DEBUG   :|Exception|Error" smoke/logcat-all.txt | head -400 > smoke/logcat-errors.txt
 cat smoke/pid.txt
 cat smoke/logcat-errors.txt | head -120
+if grep -q "APP NOT RUNNING" smoke/pid.txt; then echo "::error::App is not running after launch"; exit 1; fi
 exit 0
