@@ -1,8 +1,15 @@
+import React from 'react';
 import { registerRootComponent } from 'expo';
+import { ErrorBoundary, ErrorScreen } from './src/ErrorScreen';
 
-import App from './App';
+// Load the app lazily so that an error while loading modules shows on screen instead of closing the app.
+let Root: React.ComponentType;
+try {
+  const App = require('./App').default;
+  Root = () => React.createElement(ErrorBoundary, null, React.createElement(App));
+} catch (e) {
+  console.error('Startup error', e);
+  Root = () => React.createElement(ErrorScreen, { error: e });
+}
 
-// registerRootComponent calls AppRegistry.registerComponent('main', () => App);
-// It also ensures that whether you load the app in Expo Go or in a native build,
-// the environment is set up appropriately
-registerRootComponent(App);
+registerRootComponent(Root);

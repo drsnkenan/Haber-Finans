@@ -9,9 +9,13 @@ import { loadNews } from './api/news';
 
 export const BG_TASK = 'haberfinans-refresh';
 
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
-});
+try {
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
+  });
+} catch (e) {
+  console.warn('notification handler', e);
+}
 
 export async function ensurePermission() {
   if (Platform.OS === 'android') {
@@ -38,6 +42,7 @@ export async function refreshWeatherNotification(settings?: Settings) {
   });
 }
 
+try {
 TaskManager.defineTask(BG_TASK, async () => {
   try {
     await Promise.allSettled([refreshWeatherNotification(), loadNews()]);
@@ -46,6 +51,9 @@ TaskManager.defineTask(BG_TASK, async () => {
     return BackgroundTask.BackgroundTaskResult.Failed;
   }
 });
+} catch (e) {
+  console.warn('defineTask', e);
+}
 
 export async function registerBackground() {
   try {

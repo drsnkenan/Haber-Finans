@@ -1,21 +1,35 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { createAudioPlayer, setAudioModeAsync, useAudioPlayerStatus } from 'expo-audio';
+import { AudioPlayer, createAudioPlayer, setAudioModeAsync } from 'expo-audio';
 import { Station, reportClick } from './api/radio';
 import { readJSON, writeJSON } from './storage';
 
 type Ctx = { current: Station | null; playing: boolean; buffering: boolean; error: boolean; sessionMB: number; monthMB: number; play: (s: Station) => void; stop: () => void };
 const PlayerCtx = createContext<Ctx>(null as any);
 
-const player = createAudioPlayer(null, { updateInterval: 1000 });
+let player: AudioPlayer | null = null;
+function getPlayer() {
+  if (!player) player = createAudioPlayer(null, { updateInterval: 1000 });
+  return player;
+}
 const monthKey = () => { const d = new Date(); return `radioMB:${d.getFullYear()}-${d.getMonth() + 1}`; };
 
 export function PlayerProvider({ children }: { children: React.ReactNode }) {
-  const status = useAudioPlayerStatus(player);
+  const [status, setStatus] = useState({ playing: false, isBuffering: false });
   const [current, setCurrent] = useState<Station | null>(null);
   const [sessionMB, setSessionMB] = useState(0);
   const [monthMB, setMonthMB] = useState(() => readJSON<number>(monthKey(), 0));
   const [error, setError] = useState(false);
   const lastTick = useRef<number | null>(null);
+
+  // Poll the lazily created player instead of subscribing at startup.
+  useEffect(() => {
+    const id = setInterval(() => {
+      if (!player) return;
+      const st = { playing: !!player.playing, isBuffering: !!player.isBuffering };
+      setStatus((prev) => (prev.playing === st.playing && prev.isBuffering === st.isBuffering ? prev : st));
+    }, 1000);
+    return () => clearInterval(id);
+  }, []);
 
   useEffect(() => {
     setAudioModeAsync({ shouldPlayInBackground: true, playsInSilentMode: true, interruptionMode: 'doNotMix' }).catch(() => {});
@@ -47,17 +61,20 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       setCurrent(s);
       setSessionMB(0);
       try {
-        player.replace({ uri: s.url });
-        player.play();
-        player.setActiveForLockScreen?.(true, { title: s.name, artist: 'Canlı yayın' });
+        const p = getPlayer();
+        p.replace({ uri: s.url });
+        p.play();
+        try { p.setActiveForLockScreen?.(true, { title: s.name, artist: 'Canlı yayın' }); } catch {}
         reportClick(s.id);
       } catch {
         setError(true);
       }
     },
     stop: () => {
-      player.pause();
-      player.setActiveForLockScreen?.(false);
+      try {
+        player?.pause();
+        player?.setActiveForLockScreen?.(false);
+      } catch {}
       setCurrent(null);
     },
   }), [current, status.playing, status.isBuffering, error, sessionMB, monthMB]);
