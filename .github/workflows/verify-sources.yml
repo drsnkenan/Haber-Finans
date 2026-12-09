@@ -1,0 +1,25 @@
+name: Verify news sources
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['app/src/main/assets/sources.json', 'core/**']
+  schedule:
+    - cron: '0 6 * * 1'
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Fetch and parse every feed
+        run: ./gradlew :core:verifySources --console=plain | tee verify.txt
+      - name: Summary
+        run: grep '^VERIFY' verify.txt >> "$GITHUB_STEP_SUMMARY"
