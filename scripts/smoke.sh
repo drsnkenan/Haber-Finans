@@ -11,7 +11,7 @@ adb logcat -c
 adb shell date
 adb shell ping -c 1 -W 3 www.aa.com.tr || true
 adb shell am start -W -n $PKG/.MainActivity > smoke/start.txt 2>&1
-sleep 45
+sleep 60
 adb exec-out screencap -p > smoke/home.png || true
 dump home
 # Open the first article (list item below the tab row).

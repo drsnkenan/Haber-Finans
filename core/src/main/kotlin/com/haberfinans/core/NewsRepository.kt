@@ -64,7 +64,7 @@ class NewsRepository(
     suspend fun refresh(selected: Set<String>? = null): RefreshResult = coroutineScope {
         val cfg = config()
         val feedMap = cfg.feeds(selected)
-        val gate = Semaphore(4)
+        val gate = Semaphore(6)
         var notModified = 0
         val failed = mutableListOf<Pair<FeedSource, String>>()
         val fetched = feedMap.map { (src, cats) ->

@@ -27,9 +27,9 @@ object AppModule {
 
     @Provides @Singleton
     fun okHttp(counter: DataCounter): OkHttpClient = OkHttpClient.Builder()
-        .connectTimeout(15, TimeUnit.SECONDS)
+        .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(25, TimeUnit.SECONDS)
-        .callTimeout(45, TimeUnit.SECONDS)
+        .callTimeout(20, TimeUnit.SECONDS)
         .addInterceptor { chain ->
             chain.proceed(chain.request().newBuilder().header("User-Agent", "Mozilla/5.0 (Linux; Android 14) HaberFinans/2.0").build())
         }
