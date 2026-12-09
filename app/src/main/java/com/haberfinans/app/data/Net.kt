@@ -21,7 +21,10 @@ import retrofit2.http.GET
 import retrofit2.http.HeaderMap
 import retrofit2.http.Streaming
 import retrofit2.http.Url
+import android.util.Log
 import java.io.IOException
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withTimeoutOrNull
 import java.nio.charset.Charset
 import java.time.LocalDate
 import javax.inject.Inject
@@ -123,8 +126,10 @@ class HttpFeedFetcher @Inject constructor(private val api: HttpApi) : FeedFetche
             etag?.let { put("If-None-Match", it) }
             lastModified?.let { put("If-Modified-Since", it) }
         }
+        val t0 = System.currentTimeMillis()
         return try {
-            val r = api.get(url, headers)
+            // DNS lookups ignore OkHttp's call timeout; a coroutine timeout cancels the call promptly.
+            val r = withTimeoutOrNull(TIMEOUT_MS) { api.get(url, headers) } ?: return FetchResult.Error("Zaman aşımı").also { log(url, it, t0) }
             when {
                 r.code() == 304 -> { r.body()?.close(); FetchResult.NotModified }
                 !r.isSuccessful -> { r.errorBody()?.close(); FetchResult.Error("HTTP ${r.code()}") }
@@ -135,16 +140,23 @@ class HttpFeedFetcher @Inject constructor(private val api: HttpApi) : FeedFetche
                     FetchResult.Ok(text, r.headers()["ETag"], r.headers()["Last-Modified"])
                 }
             }
-        } catch (e: IOException) {
-            FetchResult.Error(e.message ?: "Bağlantı hatası")
-        }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            FetchResult.Error(e.message ?: e.javaClass.simpleName)
+        }.also { log(url, it, t0) }
     }
+
+    private fun log(url: String, r: FetchResult, t0: Long) =
+        Log.i("HaberNews", "feed ${r.javaClass.simpleName} ${(r as? FetchResult.Error)?.message ?: ""} ${System.currentTimeMillis() - t0}ms $url")
 }
+
+private const val TIMEOUT_MS = 25_000L
 
 @Singleton
 class HttpPageFetcher @Inject constructor(private val api: HttpApi) : PageFetcher {
     override suspend fun fetchPage(url: String): String {
-        val r = api.get(url, mapOf("Accept" to "text/html,application/xhtml+xml"))
+        val r = withTimeoutOrNull(TIMEOUT_MS) { api.get(url, mapOf("Accept" to "text/html,application/xhtml+xml")) } ?: throw IOException("Zaman aşımı")
         if (!r.isSuccessful) { r.errorBody()?.close(); throw IOException("HTTP ${r.code()}") }
         val body = r.body() ?: throw IOException("Boş yanıt")
         return decode(body.readLimited(), body.contentType()?.charset(), false)

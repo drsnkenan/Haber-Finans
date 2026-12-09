@@ -9,9 +9,9 @@ adb install -r "$APK" > smoke/install.txt 2>&1
 cat smoke/install.txt
 adb logcat -c
 adb shell date
-adb shell ping -c 1 -W 3 www.aa.com.tr || true
+adb shell getprop net.dns1; adb shell ping -c 1 -W 3 8.8.8.8 || true; adb shell ping -c 1 -W 3 www.aa.com.tr || true
 adb shell am start -W -n $PKG/.MainActivity > smoke/start.txt 2>&1
-sleep 60
+sleep 90
 adb exec-out screencap -p > smoke/home.png || true
 dump home
 # Open the first article (list item below the tab row).
