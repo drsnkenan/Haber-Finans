@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Teknoloji</title>
+  <entry>
+    <title type="html">Yeni yapay zekâ modeli tanıtıldı</title>
+    <link rel="alternate" href="https://example.org/tech/ai-1"/>
+    <id>tag:example.org,2026:ai-1</id>
+    <updated>2026-11-26T10:15:00Z</updated>
+    <author><name>Ayşe Yılmaz</name></author>
+    <summary>Şirket yeni modelini tanıttı.</summary>
+  </entry>
+</feed>

@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "categories": [
+    {
+      "id": "dunya", "name": "Dünya",
+      "sources": [
+        { "name": "AA", "url": "https://www.aa.com.tr/tr/rss/default?cat=dunya" },
+        { "name": "TRT Haber", "url": "https://www.trthaber.com/dunya_articles.rss" },
+        { "name": "BBC Türkçe", "url": "https://feeds.bbci.co.uk/turkce/rss.xml" },
+        { "name": "DW Türkçe", "url": "https://rss.dw.com/rdf/rss-tur-all" },
+        { "name": "NTV", "url": "https://www.ntv.com.tr/dunya.rss" }
+      ]
+    },
+    {
+      "id": "turkiye", "name": "Türkiye",
+      "sources": [
+        { "name": "AA", "url": "https://www.aa.com.tr/tr/rss/default?cat=guncel" },
+        { "name": "TRT Haber", "url": "https://www.trthaber.com/gundem_articles.rss" },
+        { "name": "TRT Haber", "url": "https://www.trthaber.com/turkiye_articles.rss" },
+        { "name": "NTV", "url": "https://www.ntv.com.tr/turkiye.rss" }
+      ]
+    },
+    {
+      "id": "istanbul", "name": "İstanbul",
+      "filterFrom": ["turkiye", "siyaset"],
+      "keywords": ["İstanbul", "İBB", "Kadıköy", "Beşiktaş", "Üsküdar", "Boğaz", "Marmaray", "Esenyurt", "Beylikdüzü", "Kartal", "Pendik", "Bakırköy", "Şişli", "Fatih", "Beyoğlu", "Ataşehir", "Ümraniye", "Bağcılar", "Sarıyer"]
+    },
+    {
+      "id": "siyaset", "name": "Siyaset",
+      "sources": [
+        { "name": "AA", "url": "https://www.aa.com.tr/tr/rss/default?cat=politika" }
+      ],
+      "filterFrom": ["turkiye"],
+      "keywords": ["TBMM", "Meclis", "milletvekili", "bakan", "Cumhurbaşkanı", "AK Parti", "CHP", "MHP", "DEM Parti", "İYİ Parti", "seçim", "kabine", "kanun teklifi", "muhalefet", "genel başkan"]
+    },
+    {
+      "id": "ekonomi", "name": "Ekonomi",
+      "sources": [
+        { "name": "AA", "url": "https://www.aa.com.tr/tr/rss/default?cat=ekonomi" },
+        { "name": "TRT Haber", "url": "https://www.trthaber.com/ekonomi_articles.rss" },
+        { "name": "Bloomberg HT", "url": "https://www.bloomberght.com/rss" },
+        { "name": "NTV", "url": "https://www.ntv.com.tr/ekonomi.rss" }
+      ]
+    },
+    {
+      "id": "merkez_bankasi", "name": "Merkez Bankası Kararları",
+      "sources": [
+        { "name": "TCMB", "url": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Duyurular/Basin/?rss=1", "note": "TCMB basın duyuruları" }
+      ],
+      "filterFrom": ["ekonomi"],
+      "keywords": ["faiz kararı", "PPK", "TCMB", "politika faizi", "Para Politikası Kurulu", "Merkez Bankası"],
+      "keywordsApplyToOwnSources": false,
+      "alertKeywords": ["faiz kararı", "PPK", "politika faizi", "Para Politikası Kurulu"]
+    },
+    {
+      "id": "bankacilik", "name": "Bankacılık",
+      "filterFrom": ["ekonomi"],
+      "keywords": ["banka", "BDDK", "kredi", "mevduat", "kredi kartı", "TBB"],
+      "excludeKeywords": ["Merkez Bankası", "Merkez Bankaları", "Avrupa Merkez Bankası", "Dünya Bankası"]
+    },
+    {
+      "id": "spor", "name": "Spor",
+      "sources": [
+        { "name": "AA", "url": "https://www.aa.com.tr/tr/rss/default?cat=spor" },
+        { "name": "TRT Haber", "url": "https://www.trthaber.com/spor_articles.rss" },
+        { "name": "NTV", "url": "https://www.ntv.com.tr/spor.rss" }
+      ]
+    },
+    {
+      "id": "otomotiv", "name": "Otomotiv",
+      "sources": [
+        { "name": "NTV", "url": "https://www.ntv.com.tr/otomobil.rss" }
+      ],
+      "filterFrom": ["ekonomi", "teknoloji"],
+      "keywords": ["otomobil", "otomotiv", "elektrikli araç", "araç satış", "ODMD", "OSD", "Togg", "Tesla", "ÖTV matrah", "trafik sigortası"]
+    },
+    {
+      "id": "teknoloji", "name": "Teknoloji",
+      "sources": [
+        { "name": "AA", "url": "https://www.aa.com.tr/tr/rss/default?cat=bilim-teknoloji" },
+        { "name": "TRT Haber", "url": "https://www.trthaber.com/bilim-teknoloji_articles.rss" },
+        { "name": "NTV", "url": "https://www.ntv.com.tr/teknoloji.rss" }
+      ]
+    }
+  ]
+}
