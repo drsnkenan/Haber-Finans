@@ -7,8 +7,10 @@ object Dedup {
         TextUtil.normalize(title).split(' ').filter { it.length > 2 && it !in STOP }.toSet()
 
     /** Jaccard similarity of significant title words (0..1). */
-    fun similarity(a: String, b: String): Double {
-        val ta = tokens(a); val tb = tokens(b)
+    fun similarity(a: String, b: String): Double = similarity(a, b, tokens(a), tokens(b))
+
+    /** Same as [similarity] with pre-computed [tokens], for comparing many titles. */
+    fun similarity(a: String, b: String, ta: Set<String>, tb: Set<String>): Double {
         if (ta.isEmpty() || tb.isEmpty()) return if (TextUtil.normalize(a) == TextUtil.normalize(b)) 1.0 else 0.0
         val inter = ta.intersect(tb).size.toDouble()
         val union = ta.union(tb).size.toDouble()
@@ -19,6 +21,17 @@ object Dedup {
     }
 
     fun isSameStory(a: String, b: String, threshold: Double = 0.6) = similarity(a, b) >= threshold
+
+    /** Title index that tokenizes each title once; used while merging hundreds of feed items. */
+    class Index {
+        private val entries = mutableListOf<Triple<String, String, Set<String>>>()
+        fun add(id: String, title: String) { entries += Triple(id, title, tokens(title)) }
+        /** Id of an indexed story that matches [title], or null. */
+        fun find(title: String, threshold: Double = 0.6): String? {
+            val t = tokens(title)
+            return entries.firstOrNull { (_, other, ot) -> (t.isEmpty() || ot.isEmpty() || t.any { it in ot }) && similarity(title, other, t, ot) >= threshold }?.first
+        }
+    }
 }
 
 object KeywordFilter {

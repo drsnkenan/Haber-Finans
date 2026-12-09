@@ -12,9 +12,12 @@ object TextUtil {
     fun normalize(s: String): String {
         val lower = s.lowercase(TR)
             .replace('ı', 'i').replace('ğ', 'g').replace('ü', 'u').replace('ş', 's').replace('ö', 'o').replace('ç', 'c')
-        val noAccents = Normalizer.normalize(lower, Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
-        return noAccents.replace(Regex("[^a-z0-9%.,]+"), " ").trim().replace(Regex("\\s+"), " ")
+        val noAccents = Normalizer.normalize(lower, Normalizer.Form.NFD).replace(MARKS, "")
+        return noAccents.replace(NON_WORD, " ").trim().replace(SPACES, " ")
     }
+    private val MARKS = Regex("\\p{M}+")
+    private val NON_WORD = Regex("[^a-z0-9%.,]+")
+    private val SPACES = Regex("\\s+")
 
     fun firstSentences(text: String, maxChars: Int = 220): String {
         val t = collapse(text).replace('\n', ' ')

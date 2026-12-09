@@ -101,8 +101,10 @@ class NewsRepository(
         }.map { it.await() }
 
         val now = clock()
-        val recent = store.recentTitles(now - KEEP_DAYS * DAY).toMutableList()
-        val batch = mutableListOf<Article>()
+        // Titles already stored and in this batch, tokenized once (hundreds of items per refresh).
+        val stories = Dedup.Index().apply { store.recentTitles(now - KEEP_DAYS * DAY).forEach { (id, t) -> add(id, t) } }
+        val batch = LinkedHashMap<String, Article>()
+        val all = mutableListOf<Article>()
 
         for ((src, cats, items) in fetched) {
             for (item in items ?: continue) {
@@ -112,34 +114,37 @@ class NewsRepository(
                 val categories = categorize(cfg, cats, item.title + " " + introText)
                 if (categories.isEmpty()) continue
 
-                // Same article id already stored or in batch: only merge categories.
-                val inBatch = batch.indexOfFirst { it.id == id }
-                if (inBatch >= 0) { batch[inBatch] = batch[inBatch].copy(categories = batch[inBatch].categories + categories); continue }
+                // Same article id already stored or in this feed's batch: only merge categories.
+                batch[id]?.let { batch[id] = it.copy(categories = it.categories + categories); continue }
                 if (store.exists(id)) { store.addCategories(id, categories); continue }
-
-                // Same story from another source: merge into the first one.
-                val dupBatch = batch.indexOfFirst { Dedup.isSameStory(it.title, item.title) }
-                if (dupBatch >= 0) { batch[dupBatch] = batch[dupBatch].copy(categories = batch[dupBatch].categories + categories); continue }
-                val dupStored = recent.firstOrNull { Dedup.isSameStory(it.second, item.title) }
-                if (dupStored != null) { store.addCategories(dupStored.first, categories); continue }
 
                 val published = item.publishedAt?.coerceAtMost(now) ?: now
                 if (published < now - KEEP_DAYS * DAY) continue
-                val complete = ArticleExtractor.looksComplete(item.contentHtml)
-                val fullText = if (complete) ArticleExtractor.extractFragment(item.contentHtml!!, item.title, item.summaryHtml, item.author, published) else null
-                batch += Article(
+
+                // Same story from another source: merge into the first one.
+                val dup = stories.find(item.title)
+                if (dup != null) {
+                    val inBatch = batch[dup]
+                    if (inBatch != null) batch[dup] = inBatch.copy(categories = inBatch.categories + categories)
+                    else store.addCategories(dup, categories)
+                    continue
+                }
+
+                // Full text is extracted from content:encoded lazily on first open / Wi-Fi prefetch (see fullText()).
+                batch[id] = Article(
                     id = id, sourceName = src.name, title = item.title,
                     intro = TextUtil.firstSentences(introText),
                     link = item.link, publishedAt = published, fetchedAt = now, categories = categories,
-                    imageUrl = item.imageUrl, fullText = fullText, textOrigin = fullText?.let { TextOrigin.FEED },
+                    imageUrl = item.imageUrl, fullText = null, textOrigin = null,
                     feedContentHtml = item.contentHtml ?: item.summaryHtml,
                 )
-                recent += id to item.title
+                stories.add(id, item.title)
             }
+            // Store feed by feed so the list fills up while the rest is processed.
+            if (batch.isNotEmpty()) { store.insert(batch.values.toList()); all += batch.values; batch.clear() }
         }
-        if (batch.isNotEmpty()) store.insert(batch)
         store.prune(now - KEEP_DAYS * DAY, KEEP_MAX)
-        RefreshResult(batch, notModified, failed)
+        RefreshResult(all, notModified, failed)
     }
 
     /** Direct categories plus keyword-derived ones (e.g. Merkez Bankası, Bankacılık). */
