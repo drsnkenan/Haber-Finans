@@ -64,7 +64,7 @@
       "sources": [
         { "name": "AA", "url": "https://www.aa.com.tr/tr/rss/default?cat=spor" },
         { "name": "TRT Haber", "url": "https://www.trthaber.com/spor_articles.rss" },
-        { "name": "NTV Spor", "url": "https://www.ntvspor.net/rss" }
+        { "name": "NTV Spor", "url": "https://www.ntvspor.net/rss", "enabled": false, "note": "Adres RSS değil, HTML döndürüyor (doğrulama 9 Ara 2026)" }
       ]
     },
     {
