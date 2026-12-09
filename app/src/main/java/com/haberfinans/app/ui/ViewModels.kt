@@ -89,12 +89,12 @@ class HomeViewModel @Inject constructor(
                     r.newArticles.isEmpty() && !auto -> "Yeni haber yok."
                     else -> null
                 }
-                news.prefetch()
             } catch (e: Exception) {
                 message.value = "Yenilenemedi: ${e.message ?: "bağlantı hatası"}"
             } finally {
                 refreshing.value = false
             }
+            runCatching { news.prefetch() }
         }
     }
 }

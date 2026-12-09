@@ -6,6 +6,7 @@ import com.haberfinans.core.NewsRepository
 import com.haberfinans.core.RefreshResult
 import com.haberfinans.core.SourcesConfig
 import com.haberfinans.core.TextOrigin
+import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -39,7 +40,14 @@ class NewsService @Inject constructor(
         refreshLock.withLock {
             val s = settings.current()
             val visible = tabs(sources.current(), s).map { it.id }.toSet()
-            try { repo.refresh(visible) } finally { counter.flush() }
+            try {
+                val t0 = System.currentTimeMillis()
+                val r = repo.refresh(visible)
+                Log.i(TAG, "refresh cats=$visible new=${r.newArticles.size} notModified=${r.notModified} failed=${r.failed.map { it.first.name + " " + it.first.url + ": " + it.second }} ms=${System.currentTimeMillis() - t0}")
+                r
+            } catch (e: Exception) {
+                Log.w(TAG, "refresh failed", e); throw e
+            } finally { counter.flush() }
         }
     }
 
@@ -59,6 +67,8 @@ class NewsService @Inject constructor(
         }
         counter.flush()
     }
+
+    companion object { const val TAG = "HaberNews" }
 
     fun isRateDecision(a: Article) = repo.isRateDecision(a)
 }

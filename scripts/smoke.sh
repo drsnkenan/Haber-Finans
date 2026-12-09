@@ -8,6 +8,8 @@ dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell ca
 adb install -r "$APK" > smoke/install.txt 2>&1
 cat smoke/install.txt
 adb logcat -c
+adb shell date
+adb shell ping -c 1 -W 3 www.aa.com.tr || true
 adb shell am start -W -n $PKG/.MainActivity > smoke/start.txt 2>&1
 sleep 45
 adb exec-out screencap -p > smoke/home.png || true
@@ -29,6 +31,7 @@ adb exec-out screencap -p > smoke/end.png || true
 adb logcat -d -v time > smoke/logcat-all.txt 2>&1
 grep -E "AndroidRuntime|FATAL|haberfinans|Exception" smoke/logcat-all.txt | head -400 > smoke/logcat-errors.txt
 cat smoke/pid.txt
+grep -E 'HaberNews|System.err' smoke/logcat-all.txt | head -60
 head -150 smoke/logcat-errors.txt
 grep -A30 "FATAL EXCEPTION" smoke/logcat-all.txt | head -80
 if grep -q "FATAL EXCEPTION" smoke/logcat-all.txt && grep -A3 "FATAL EXCEPTION" smoke/logcat-all.txt | grep -q "$PKG"; then echo "::error::App crashed"; exit 1; fi
