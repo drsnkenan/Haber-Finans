@@ -45,7 +45,8 @@
     {
       "id": "merkez_bankasi", "name": "Merkez Bankası Kararları",
       "sources": [
-        { "name": "TCMB", "url": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Duyurular/Basin/?rss=1", "note": "TCMB basın duyuruları" }
+        { "name": "TCMB Basın Duyuruları", "url": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Bottom+Menu/Diger/RSS/Basin+Duyurulari" },
+        { "name": "TCMB PPK Kararları", "url": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Bottom+Menu/Diger/RSS/PPK+Kararlari" }
       ],
       "filterFrom": ["ekonomi"],
       "keywords": ["faiz kararı", "PPK", "TCMB", "politika faizi", "Para Politikası Kurulu", "Merkez Bankası"],
@@ -63,7 +64,7 @@
       "sources": [
         { "name": "AA", "url": "https://www.aa.com.tr/tr/rss/default?cat=spor" },
         { "name": "TRT Haber", "url": "https://www.trthaber.com/spor_articles.rss" },
-        { "name": "NTV", "url": "https://www.ntv.com.tr/spor.rss" }
+        { "name": "NTV Spor", "url": "https://www.ntvspor.net/rss" }
       ]
     },
     {
@@ -78,7 +79,7 @@
       "id": "teknoloji", "name": "Teknoloji",
       "sources": [
         { "name": "AA", "url": "https://www.aa.com.tr/tr/rss/default?cat=bilim-teknoloji" },
-        { "name": "TRT Haber", "url": "https://www.trthaber.com/bilim-teknoloji_articles.rss" },
+        { "name": "TRT Haber", "url": "https://www.trthaber.com/bilim_teknoloji_articles.rss" },
         { "name": "NTV", "url": "https://www.ntv.com.tr/teknoloji.rss" }
       ]
     }
